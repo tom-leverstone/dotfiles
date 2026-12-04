@@ -1,11 +1,11 @@
 ---
-name: engineer-epic-health-update
-description: "Helps a Privacy & AI Gov engineer write this week's Health and Health Update for every PRIV epic they own. Gathers evidence from #privacy-team-standups, the AI Gov project channels, child ticket activity and linked GitHub PRs, checks each epic has a due date, rates Health from the due date and progress, drafts a short prose update, and writes both fields to Jira. Use this whenever someone asks to do their health updates, update their epics, fill in Health / Health Update, prep for the Friday roll-up, or responds to the Friday health reminder, even if they don't name the skill."
+name: "engineer-epic-health-update"
+description: "Helps a Privacy & AI Gov engineer write this week's Health and Health Update for every AIGOVUK epic they own. Gathers evidence from #ai-gov-uk-team-standups, the AI Gov project channels, child ticket activity and linked GitHub PRs, checks each epic has a due date, rates Health from the due date and progress, drafts a short prose update, and writes both fields to Jira. Use this whenever someone asks to do their health updates, update their epics, fill in Health / Health Update, prep for the Friday roll-up, or responds to the Friday health reminder, even if they don't name the skill."
 ---
 
 # Engineer epic health update (Privacy & AI Gov)
 
-Every Friday at 4pm UK time, the `feature-health-update` roll-up collects the **Health** and **Health Update** fields on PRIV epics and posts a per-Feature summary. This skill helps the engineer who owns each epic fill those fields in first, from evidence rather than memory.
+Every Friday at 4pm UK time, the `feature-health-update` roll-up collects the **Health** and **Health Update** fields on AIGOVUK epics and posts a per-Feature summary. This skill helps the engineer who owns each epic fill those fields in first, from evidence rather than memory.
 
 The person running this is the epic owner. Everything is read and written through their own Jira and Slack connections. If either connector isn't available, say so and ask them to connect it. Carry on with whatever sources are available, but don't write to Jira without the Jira connector.
 
@@ -13,13 +13,14 @@ The person running this is the epic owner. Everything is read and written throug
 
 | Thing | Value |
 | --- | --- |
-| Jira site | `vanta.atlassian.net`, project `PRIV` |
+| Jira site | `vanta.atlassian.net`, project `AIGOVUK` |
+| Old keys | The project was renamed from `PRIV` in Nov 2026. `PRIV-xxxx` links still redirect to `AIGOVUK-xxxx`. |
 | Health | `customfield_10096` (select: `On Track`, `At Risk`, `Off Track`) |
 | Health Update | `customfield_10095` (small free-text field) |
 | Due date | `duedate` |
 | GitHub repo | `VantaInc/obsidian` |
-| Standups channel | `#privacy-team-standups` |
-| Project channels | `#ai-gov-eng-team`, `#proj-epd-ai-gov`, `#proj-epd-ai-guardrails`, `#proj-make-ai-gov-decisions`, `#proj-ai-gov-violation-alerts`, `#proj-ai-governance-documentation` |
+| Standups channel | `#ai-gov-uk-team-standups` (`C0960PNCTLG`; renamed from `#privacy-team-standups` on 3 Dec 2026) |
+| Project channels | `#ai-gov-epd-team` (`C0CF3QNGL3X`), `#epd-ai-gov` (`C0BFEFDC3TQ`), `#proj-epd-ai-guardrails` (`C0C9PELDQKS`), `#init-ai-gov` (`C0B7DJSR541`), `#proj-ai-gov-violation-alerts` (`C0CED87D4NT`), `#proj-ai-governance-documentation` (`C0BAEK6ULMV`). Channels get renamed, so read them by ID; names checked 3 Dec 2026. |
 
 Don't touch Health History, Health Snapshot, Health Update Snapshot or Health Last Changed; an automation owns them.
 
@@ -36,12 +37,14 @@ Even in "write them all" mode, still stop for anything this skill would otherwis
 
 The owner of an epic is its **assignee**. They update the epic even when its child tickets belong to other people. Use `assignee = currentUser()`.
 
-1. **Active:** `project = PRIV AND issuetype = Epic AND assignee = currentUser() AND statusCategory = "In Progress"`
-2. **Closed this week:** `project = PRIV AND issuetype = Epic AND assignee = currentUser() AND statusCategory = Done AND statusCategoryChangedDate >= "<Monday>"`. Confirm the date in UTC (see "The window"). An epic that closed this week still needs a final update.
-3. **Backlog with active children:** `project = PRIV AND issuetype = Epic AND assignee = currentUser() AND status = Backlog`. For each, check its children (`parent = <EPIC>`). A child counts as **active** only if it's in the In Progress status category *and* was updated in the last 2 weeks.
+1. **Active:** `project = AIGOVUK AND issuetype = Epic AND assignee = currentUser() AND statusCategory = "In Progress"`
+2. **Closed this week:** `project = AIGOVUK AND issuetype = Epic AND assignee = currentUser() AND statusCategory = Done AND statusCategoryChangedDate >= "<Monday>"`. Confirm the date in UTC (see "The window"). An epic that closed this week still needs a final update.
+3. **Backlog with active children:** `project = AIGOVUK AND issuetype = Epic AND assignee = currentUser() AND status = Backlog`. For each, check its children (`parent = <EPIC>`). A child counts as **active** only if it's in the In Progress status category *and* was updated in the last 2 weeks.
    - **Active child:** propose moving the epic to **In Progress** (find the transition with `getTransitionsForJiraIssue`). Ask before transitioning, in either mode, then include the epic.
    - **Child In Progress but untouched for 2+ weeks:** don't propose the transition. Ask instead: "Move the epic to In Progress, or move <CHILD> back to To Do?" Act on the answer.
    - **No children In Progress:** leave the epic alone; it may simply not have started.
+
+Skip any epic that moved straight from Backlog to a closed status (e.g. Won't Do). It was never active, so it needs no update.
 
 If they own no epics in scope, say so and stop.
 
@@ -60,9 +63,9 @@ For each epic, collect:
 
 - **The epic itself:** summary, description, status, due date, current Health and Health Update. Use `getJiraIssue` with `expand: changelog`.
 - **Child tickets:** `parent = <EPIC>`. For each, note status, assignee, and status changes and comments inside the window. Count children by status category: To Do, In Progress, Done.
-- **Standups:** messages in `#privacy-team-standups` inside the window, by the engineer or mentioning the epic key or any child key. Use the Slack search tool with `in:#privacy-team-standups after:<date>`.
+- **Standups:** messages in `#ai-gov-uk-team-standups` inside the window, by the engineer or mentioning the epic key or any child key. Use the Slack search tool with `in:#ai-gov-uk-team-standups after:<date>`, or read the channel by ID (`C0960PNCTLG`) with `oldest` set to the window start if search returns nothing.
 - **Project channels:** messages and threads in the project channels above that mention the epic key, a child key, or the epic's clear name. Read the thread when a hit is a reply or has replies.
-- **GitHub:** PRs in `VantaInc/obsidian` that mention the epic or a child key in the title or branch, merged or opened inside the window. Use `search_pull_requests`, e.g. `repo:VantaInc/obsidian PRIV-2286`. Note merged vs open and any long-waiting reviews.
+- **GitHub:** PRs in `VantaInc/obsidian` that mention the epic or a child key in the title or branch, merged or opened inside the window. Use `search_pull_requests`, e.g. `repo:VantaInc/obsidian AIGOVUK-2286`. Older PRs and branches use the previous `PRIV-` prefix with the same number, so search for both. Note merged vs open and any long-waiting reviews.
 
 Keep each source tied to the epic it came from. Don't let one epic's news leak into another's update.
 
@@ -120,4 +123,4 @@ In **review** mode, ask them to approve all, edit some, or skip some. Act only o
 
 To write, use `editJiraIssue` for each epic: `{"customfield_10096": {"value": "<rating>"}, "customfield_10095": "<text>"}`. Omit `customfield_10096` when the Health is held for a missing due date.
 
-Finish with a short confirmation of each epic written, with its link. Also list anything left undone, e.g. "PRIV-2235: Health held, no due date".
+Finish with a short confirmation of each epic written, with its link. Also list anything left undone, e.g. "AIGOVUK-2235: Health held, no due date".
