@@ -33,3 +33,7 @@ link_auth() {
 link_auth "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/auth.json" "pi/auth.json"
 link_auth "${XDG_CONFIG_HOME:-$HOME/.config}/acli/jira_config.yaml" "acli/jira_config.yaml"
 link_auth "${XDG_CONFIG_HOME:-$HOME/.config}/slack-vanta/token.json" "slack-vanta/token.json"
+
+# Share the gws directory so atomic file replacements and its file key stay on EFS.
+mkdir -p "$auth_root/gws"
+link_auth "$HOME/.config/gws" "gws"

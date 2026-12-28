@@ -22,6 +22,11 @@ export EDITOR=vim
 # --- PERSISTENT CLI CREDENTIALS ---
 bash "${${(%):-%x}:A:h}/setup-persistent-auth.sh"
 
+if [[ "${IS_ON_ONA:-}" == "true" ]]; then
+    export GOOGLE_WORKSPACE_PROJECT_ID=gws-cli-oauth-496100
+    export GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file
+fi
+
 # --- MISE ---
 # This needs to happen before any calls to tools installed w/ mise
 eval "$(mise activate zsh)"
